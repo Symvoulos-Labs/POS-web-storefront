@@ -84,8 +84,7 @@ export function SiteFooter() {
             className="h-12 rounded-md object-contain object-center"
           />
           <p className="mt-2 text-sm opacity-70">
-            Electronics, appliances and vehicles — with genuine warranties and live stock from our
-            stores.
+            Electronics, appliances with genuine warranties and live stock from our stores.
           </p>
         </div>
         <div className="text-sm">
@@ -99,14 +98,6 @@ export function SiteFooter() {
             </li>
             <li>
               <Link to="/cart">Cart</Link>
-            </li>
-          </ul>
-        </div>
-        <div className="text-sm">
-          <p className="font-semibold">Staff</p>
-          <ul className="mt-2 space-y-1 opacity-70">
-            <li>
-              <Link to="/admin">Admin panel</Link>
             </li>
           </ul>
         </div>

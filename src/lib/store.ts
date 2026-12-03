@@ -32,10 +32,10 @@ export const CATEGORIES = [
 
 // Placeholder bank details — replace with the store's real account.
 export const BANK_DETAILS = {
-  bankName: "Commercial Bank of Ceylon",
-  branch: "Colombo Main Branch",
-  accountNumber: "8001 2345 6789",
-  accountName: "KIT ELECTRONICS (Pvt) Ltd",
+  bankName: "Bank of Ceylon",
+  branch: "Horana",
+  accountNumber: "000 3632 745",
+  accountName: "D.P. Lokuliyanage",
 };
 
 export const FREE_DELIVERY_FROM = 100000;
@@ -57,7 +57,10 @@ export const ORDER_STAGES = [
   "Delivered Successfully",
 ];
 
-export const PAYMENT_LABELS: Record<string, { label: string; tone: "success" | "warning" | "destructive" | "secondary" }> = {
+export const PAYMENT_LABELS: Record<
+  string,
+  { label: string; tone: "success" | "warning" | "destructive" | "secondary" }
+> = {
   cod: { label: "Cash on Delivery", tone: "secondary" },
   pending: { label: "Slip not uploaded", tone: "warning" },
   awaiting_verification: { label: "Slip pending approval", tone: "warning" },
