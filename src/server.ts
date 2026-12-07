@@ -45,7 +45,34 @@ function isH3SwallowedErrorBody(body: string): boolean {
 }
 
 export default {
-  async fetch(request: Request, env: unknown, ctx: unknown) {
+  async fetch(request: Request, env: { CENTRAL_API_URL?: string } | unknown, ctx: unknown) {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/v1")) {
+      const workerEnv = (env ?? {}) as { CENTRAL_API_URL?: string };
+      const backendBase = (
+        workerEnv.CENTRAL_API_URL ||
+        (typeof process !== "undefined" ? process.env?.CENTRAL_API_URL : undefined) ||
+        ""
+      ).replace(/\/+$/, "");
+
+      if (!backendBase) {
+        return new Response(
+          JSON.stringify({ error: "CENTRAL_API_URL is not configured on the Worker" }),
+          { status: 500, headers: { "content-type": "application/json" } },
+        );
+      }
+
+      const targetUrl = `${backendBase}${url.pathname}${url.search}`;
+      const headers = new Headers(request.headers);
+      headers.delete("host");
+
+      return fetch(targetUrl, {
+        method: request.method,
+        headers,
+        body: request.method !== "GET" && request.method !== "HEAD" ? request.body : undefined,
+      });
+    }
+
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);

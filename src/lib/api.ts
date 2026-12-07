@@ -1,7 +1,10 @@
 const rawBase =
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_URL) ||
-  (typeof process !== "undefined" && process.env?.VITE_API_URL) ||
-  "http://localhost:8080/api/v1";
+  (typeof window !== "undefined"
+    ? "/api/v1"
+    : (typeof process !== "undefined" && process.env?.CENTRAL_API_URL
+        ? `${process.env.CENTRAL_API_URL.replace(/\/+$/, "")}/api/v1`
+        : "http://localhost:8080/api/v1"));
 
 export const API_BASE_URL = String(rawBase).replace(/\/+$/, "");
 
