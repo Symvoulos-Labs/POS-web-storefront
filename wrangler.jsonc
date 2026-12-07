@@ -1,0 +1,26 @@
+{
+  "name": "symvoulos-labs-pos-ecommerce",
+  "main": "./.output/server/index.mjs",
+  "compatibility_date": "2026-12-07",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": false,
+  "no_bundle": true,
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "./.output/public",
+    "binding": "ASSETS"
+  },
+  "rules": [
+    {
+      "type": "ESModule",
+      "globs": [
+        "**/*.mjs",
+        "**/*.js"
+      ]
+    }
+  ]
+}
