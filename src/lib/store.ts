@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@/lib/api";
 import tv from "@/assets/p-tv.jpg";
 import laptop from "@/assets/p-laptop.jpg";
 import phone from "@/assets/p-phone.jpg";
@@ -115,20 +116,28 @@ export const productImages: Record<string, string> = {
 
 export const imageFor = (key?: string | null) => {
   if (!key) return tv;
-  if (key.startsWith("http://") || key.startsWith("https://") || key.startsWith("/")) {
+  if (key.startsWith("http://") || key.startsWith("https://")) {
+    return key;
+  }
+  if (key.startsWith("/uploads/")) {
+    return `${API_BASE_URL}${key}`;
+  }
+  if (key.startsWith("/")) {
     return key;
   }
   return productImages[key] ?? tv;
 };
 
-export const CATEGORIES = [
-  { name: "TVs", image: "tv" },
-  { name: "Laptops", image: "laptop" },
-  { name: "Mobile Phones", image: "phone" },
-  { name: "Refrigerators", image: "fridge" },
-  { name: "Rice Cookers", image: "ricecooker" },
-  { name: "Vehicles", image: "threewheeler" },
-] as const;
+/** Fallback local image key for a backend category name when no product image is available. */
+export function categoryImageKey(categoryName: string): string {
+  const lower = categoryName.toLowerCase();
+  if (lower.includes("phone") || lower.includes("mobile")) return "phone";
+  if (lower.includes("laptop") || lower.includes("computer")) return "laptop";
+  if (lower.includes("fridge") || lower.includes("refrigerator") || lower.includes("freezer")) return "fridge";
+  if (lower.includes("rice") || lower.includes("cooker") || lower.includes("kitchen")) return "ricecooker";
+  if (lower.includes("vehicle") || lower.includes("three")) return "threewheeler";
+  return "tv";
+}
 
 // Placeholder bank details — replace with the store's real account.
 export const BANK_DETAILS = {

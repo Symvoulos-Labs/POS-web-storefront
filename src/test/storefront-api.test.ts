@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   deliveryFeeFor,
+  imageFor,
   mapBackendProduct,
   orderStageNumber,
   parseSpecsJson,
   resolvePaymentBadgeKey,
 } from "@/lib/store";
+import { API_BASE_URL } from "@/lib/api";
 
 describe("Storefront model & mapping helpers", () => {
   it("parses valid specs JSON and safely handles malformed/null input", () => {
@@ -76,5 +78,10 @@ describe("Storefront model & mapping helpers", () => {
     expect(deliveryFeeFor(50000)).toBe(1500);
     expect(deliveryFeeFor(100000)).toBe(0);
     expect(deliveryFeeFor(0)).toBe(0);
+  });
+
+  it("resolves backend /uploads/ image paths against API_BASE_URL", () => {
+    expect(imageFor("/uploads/products/test.png")).toBe(`${API_BASE_URL}/uploads/products/test.png`);
+    expect(imageFor("https://cdn.example.com/a.jpg")).toBe("https://cdn.example.com/a.jpg");
   });
 });

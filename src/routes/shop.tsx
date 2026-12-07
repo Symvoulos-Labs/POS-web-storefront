@@ -4,8 +4,7 @@ import { z } from "zod";
 import { Search } from "lucide-react";
 import { ProductCard } from "@/components/product-card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CATEGORIES } from "@/lib/store";
-import { productsQuery } from "@/lib/queries";
+import { categoriesQuery, productsQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
 const searchSchema = z.object({
@@ -32,6 +31,10 @@ function Shop() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/shop" });
   const { data, isLoading } = useQuery(productsQuery());
+  const { data: backendCategories } = useQuery(categoriesQuery());
+  const categoryNames = Array.from(
+    new Set((backendCategories ?? []).map((c) => c.name.trim()).filter(Boolean)),
+  );
   const set = (patch: Partial<z.infer<typeof searchSchema>>) =>
     navigate({ search: (s) => ({ ...s, ...patch }), replace: true });
 
@@ -73,7 +76,7 @@ function Shop() {
         </label>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        {[undefined, ...CATEGORIES.map((c) => c.name)].map((c) => (
+        {[undefined, ...categoryNames].map((c) => (
           <button
             key={c ?? "all"}
             onClick={() => set({ category: c })}

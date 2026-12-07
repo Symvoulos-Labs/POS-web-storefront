@@ -5,8 +5,8 @@ import hero from "@/assets/hero.jpg";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product-card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CATEGORIES, imageFor } from "@/lib/store";
-import { productsQuery } from "@/lib/queries";
+import { categoryImageKey, imageFor } from "@/lib/store";
+import { categoriesQuery, productsQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,7 +29,39 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const { data, isLoading } = useQuery(productsQuery());
-  const featured = (data ?? []).filter((p) => p.featured).slice(0, 8);
+  const { data: backendCategories, isLoading: categoriesLoading } = useQuery(categoriesQuery());
+
+  const allProducts = data ?? [];
+  const featuredOnly = allProducts.filter((p) => p.featured);
+  const featured = (featuredOnly.length > 0 ? featuredOnly : allProducts).slice(0, 8);
+
+  const categoryImageByName = new Map<string, string>();
+  const categoryHasProduct = new Set<string>();
+  for (const p of allProducts) {
+    categoryHasProduct.add(p.category);
+    if (!categoryImageByName.has(p.category) && p.image && p.image !== "tv") {
+      categoryImageByName.set(p.category, p.image);
+    }
+  }
+
+  const seenCategories = new Set<string>();
+  const topCategories = (backendCategories ?? [])
+    .filter((c) => {
+      const name = c.name.trim();
+      if (!name || seenCategories.has(name)) return false;
+      seenCategories.add(name);
+      return true;
+    })
+    .sort((a, b) => Number(categoryHasProduct.has(b.name.trim())) - Number(categoryHasProduct.has(a.name.trim())))
+    .slice(0, 6)
+    .map((c) => {
+      const name = c.name.trim();
+      return {
+        id: c.id,
+        name,
+        image: categoryImageByName.get(name) ?? categoryImageKey(name),
+      };
+    });
 
   return (
     <>
@@ -94,26 +126,30 @@ function Index() {
       <section className="container-x py-10">
         <h2 className="text-2xl font-bold sm:text-3xl">Top categories</h2>
         <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {CATEGORIES.map((c) => (
-            <Link
-              key={c.name}
-              to="/shop"
-              search={{ category: c.name }}
-              className="group overflow-hidden rounded-2xl border border-border bg-card text-center transition hover:shadow-elegant"
-            >
-              <div className="aspect-square overflow-hidden bg-muted">
-                <img
-                  src={imageFor(c.image)}
-                  alt={c.name}
-                  loading="lazy"
-                  width={816}
-                  height={816}
-                  className="size-full object-cover transition duration-500 group-hover:scale-110"
-                />
-              </div>
-              <p className="p-3 text-sm font-semibold">{c.name}</p>
-            </Link>
-          ))}
+          {categoriesLoading
+            ? Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="aspect-square rounded-2xl" />
+              ))
+            : topCategories.map((c) => (
+                <Link
+                  key={c.id}
+                  to="/shop"
+                  search={{ category: c.name }}
+                  className="group overflow-hidden rounded-2xl border border-border bg-card text-center transition hover:shadow-elegant"
+                >
+                  <div className="aspect-square overflow-hidden bg-muted">
+                    <img
+                      src={imageFor(c.image)}
+                      alt={c.name}
+                      loading="lazy"
+                      width={816}
+                      height={816}
+                      className="size-full object-cover transition duration-500 group-hover:scale-110"
+                    />
+                  </div>
+                  <p className="p-3 text-sm font-semibold">{c.name}</p>
+                </Link>
+              ))}
         </div>
       </section>
 
@@ -127,7 +163,7 @@ function Index() {
             Up to 15% off refrigerators & TVs
           </h2>
           <Button asChild variant="hero" size="xl" className="relative mt-6">
-            <Link to="/shop" search={{ category: "Refrigerators" }}>
+            <Link to="/shop">
               See deals <ArrowRight />
             </Link>
           </Button>
