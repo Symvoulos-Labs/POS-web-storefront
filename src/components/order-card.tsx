@@ -10,7 +10,12 @@ export function OrderCard({ o, onChange }: { o: TrackedOrder; onChange?: (() => 
         <div>
           <p className="text-xs uppercase tracking-wider text-muted-foreground">Order</p>
           <p className="font-display text-xl font-bold">{o.code}</p>
-          <p className="text-sm text-muted-foreground">{new Date(o.created_at).toLocaleString()}</p>
+          <p className="text-sm text-muted-foreground">
+            {new Date(o.created_at).toLocaleString()} ·{" "}
+            {o.fulfillment_type === "STORE_PICKUP"
+              ? `Store Pickup${o.branch_name ? ` (${o.branch_name})` : ""}`
+              : `Home Delivery${o.city ? ` (${o.city})` : ""}`}
+          </p>
         </div>
         <div className="text-right">
           <PaymentBadge status={o.payment_status} />
@@ -28,6 +33,11 @@ export function OrderCard({ o, onChange }: { o: TrackedOrder; onChange?: (() => 
               </li>
             ))}
           </ul>
+          {o.courier_name && o.tracking_number && (
+            <p className="rounded-xl bg-secondary p-3 text-sm">
+              Courier: <strong>{o.courier_name}</strong> · Tracking: <strong>{o.tracking_number}</strong>
+            </p>
+          )}
           {needsSlip && (
             <>
               <BankDetailsCard />
@@ -35,7 +45,9 @@ export function OrderCard({ o, onChange }: { o: TrackedOrder; onChange?: (() => 
             </>
           )}
           {o.payment_status === "awaiting_verification" && (
-            <p className="rounded-xl bg-warning-soft p-3 text-sm text-warning-foreground">Your slip has been received and is waiting for approval by our cashier.</p>
+            <p className="rounded-xl bg-warning-soft p-3 text-sm text-warning-foreground">
+              Your slip has been received and is waiting for approval by our team.
+            </p>
           )}
         </div>
       </div>

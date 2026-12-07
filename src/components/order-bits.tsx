@@ -99,8 +99,8 @@ export function SlipUploader({
 
   async function handle(file?: File) {
     if (!file) return;
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error("File must be under 10MB");
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("File must be under 5MB");
       return;
     }
     setBusy(true);
@@ -141,12 +141,27 @@ export function SlipUploader({
   );
 }
 
-export function OrderSummary({ subtotal }: { subtotal: number }) {
-  const fee = deliveryFeeFor(subtotal);
+export function OrderSummary({
+  subtotal,
+  fulfillmentType = "HOME_DELIVERY",
+}: {
+  subtotal: number;
+  fulfillmentType?: "HOME_DELIVERY" | "STORE_PICKUP";
+}) {
+  const fee = fulfillmentType === "STORE_PICKUP" ? 0 : deliveryFeeFor(subtotal);
   return (
     <dl className="space-y-2 text-sm">
       <div className="flex justify-between"><dt className="text-muted-foreground">Subtotal</dt><dd className="font-semibold">{formatLKR(subtotal)}</dd></div>
-      <div className="flex justify-between"><dt className="text-muted-foreground">Delivery</dt><dd className="font-semibold">{fee === 0 ? <span className="text-success">Free</span> : formatLKR(fee)}</dd></div>
+      <div className="flex justify-between">
+        <dt className="text-muted-foreground">Delivery</dt>
+        <dd className="font-semibold">
+          {fee === 0 ? (
+            <span className="text-success">{fulfillmentType === "STORE_PICKUP" ? "Store Pickup (Free)" : "Free"}</span>
+          ) : (
+            formatLKR(fee)
+          )}
+        </dd>
+      </div>
       <div className="flex justify-between border-t border-border pt-3 text-base"><dt className="font-bold">Total</dt><dd className="font-display text-xl font-bold">{formatLKR(subtotal + fee)}</dd></div>
     </dl>
   );
